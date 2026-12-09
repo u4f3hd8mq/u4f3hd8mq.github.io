@@ -1,0 +1,947 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>freed影院接口 | 开放影视数据接入与播放聚合方案</title>
+<meta name="description" content="freed影院接口提供稳定的影视资源聚合与播放接入能力，本文介绍 freed影院接口 的数据结构、接入流程、常见问题与运维实践，帮助开发者快速完成影视内容对接。">
+<meta name="keywords" content="freed影院接口,影视数据接入,播放接口,资源聚合,开放接口">
+<meta name="robots" content="index,follow">
+<meta name="theme-color" content="#0f6f7c">
+<link rel="preconnect" href="https://images.unsplash.com">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "WebSite",
+  "name": "freed影院接口",
+  "url": "https://freed-cinema-api.example.com/",
+  "description": "freed影院接口是面向影视资源聚合与播放接入的开放接口服务站点，提供数据结构说明、接入指南与运维支持。",
+  "inLanguage": "zh-CN",
+  "potentialAction": {
+    "@type": "SearchAction",
+    "target": "https://freed-cinema-api.example.com/?q={search_term_string}",
+    "query-input": "required name=search_term_string"
+  }
+}
+</script>
+<style>
+  :root{
+    --brand:#0f6f7c;
+    --brand-deep:#0a4d57;
+    --brand-soft:#d9eef1;
+    --accent:#e0703a;
+    --accent-soft:#fbe6db;
+    --ink:#16323a;
+    --ink-soft:#456068;
+    --line:#dbe6e9;
+    --bg:#f4f9fa;
+    --card:#ffffff;
+    --radius:14px;
+    --shadow:0 8px 24px rgba(15,55,66,.08);
+    --shadow-hover:0 14px 34px rgba(15,55,66,.15);
+  }
+  *{box-sizing:border-box;}
+  html{scroll-behavior:smooth;}
+  body{
+    margin:0;
+    font-family:"PingFang SC","Hiragino Sans GB","Microsoft YaHei",system-ui,-apple-system,sans-serif;
+    color:var(--ink);
+    background:var(--bg);
+    line-height:1.75;
+    font-size:16px;
+  }
+  img{max-width:100%;height:auto;display:block;}
+  a{color:var(--brand);text-decoration:none;}
+  a:hover,a:focus-visible{color:var(--accent);text-decoration:underline;}
+  a:focus-visible,button:focus-visible{outline:3px solid var(--accent);outline-offset:2px;}
+  h1,h2,h3{line-height:1.3;margin:0 0 .6em;}
+  h1{font-size:clamp(1.7rem,4.2vw,2.6rem);}
+  h2{font-size:clamp(1.35rem,2.8vw,1.9rem);}
+  h3{font-size:1.12rem;}
+  p{margin:0 0 1em;}
+  .wrap{width:min(1160px,92vw);margin-inline:auto;}
+  .skip-link{
+    position:absolute;left:-999px;top:0;background:var(--brand);color:#fff;
+    padding:.6em 1.1em;z-index:99;border-radius:0 0 8px 0;text-decoration:none;
+  }
+  .skip-link:focus{left:0;color:#fff;}
+
+  /* header */
+  header.site{
+    position:sticky;top:0;z-index:50;
+    background:rgba(255,255,255,.92);
+    backdrop-filter:blur(8px);
+    border-bottom:1px solid var(--line);
+  }
+  .nav-bar{
+    display:flex;align-items:center;gap:1rem;
+    padding:.7rem 0;
+  }
+  .logo{
+    display:flex;align-items:center;gap:.55rem;
+    font-weight:700;font-size:1.12rem;color:var(--brand-deep);
+    white-space:nowrap;
+  }
+  .logo:hover{text-decoration:none;color:var(--brand-deep);}
+  .logo-mark{
+    width:34px;height:34px;border-radius:9px;flex:0 0 auto;
+    background:linear-gradient(135deg,var(--brand),#2aa3b3);
+    display:grid;place-items:center;color:#fff;font-size:.95rem;
+  }
+  nav.main{margin-left:auto;}
+  nav.main ul{
+    display:flex;gap:.25rem;list-style:none;margin:0;padding:0;flex-wrap:wrap;
+  }
+  nav.main a{
+    display:block;padding:.45rem .7rem;border-radius:8px;
+    color:var(--ink-soft);font-size:.94rem;font-weight:500;
+  }
+  nav.main a:hover{background:var(--brand-soft);color:var(--brand-deep);text-decoration:none;}
+  nav.main a[aria-current="true"]{background:var(--brand);color:#fff;}
+  .nav-toggle{
+    display:none;margin-left:auto;
+    background:var(--brand-soft);color:var(--brand-deep);
+    border:1px solid var(--line);border-radius:9px;
+    padding:.45rem .8rem;font-size:.95rem;cursor:pointer;font-weight:600;
+  }
+  .nav-toggle:hover{background:var(--brand);color:#fff;}
+
+  /* hero */
+  .hero{
+    background:
+      radial-gradient(1000px 420px at 85% -10%,#cdeef2 0%,transparent 60%),
+      linear-gradient(180deg,#f7fcfc 0%,#eef7f8 100%);
+    border-bottom:1px solid var(--line);
+    padding:clamp(2.2rem,6vw,4.2rem) 0 clamp(1.8rem,4vw,3rem);
+  }
+  .hero-grid{
+    display:grid;grid-template-columns:1.15fr .85fr;gap:clamp(1.5rem,4vw,3rem);
+    align-items:center;
+  }
+  .tagline{
+    display:inline-flex;align-items:center;gap:.45rem;
+    background:var(--accent-soft);color:#a8461c;
+    padding:.25rem .8rem;border-radius:999px;font-size:.83rem;font-weight:600;
+    margin-bottom:1rem;
+  }
+  .hero h1 span{color:var(--brand);}
+  .hero p.lead{font-size:clamp(1rem,1.6vw,1.1rem);color:var(--ink-soft);max-width:40em;}
+  .hero-actions{display:flex;flex-wrap:wrap;gap:.8rem;margin-top:1.4rem;}
+  .btn{
+    display:inline-block;border-radius:10px;padding:.7rem 1.3rem;
+    font-weight:600;font-size:.95rem;cursor:pointer;border:1px solid transparent;
+    transition:transform .18s ease,box-shadow .18s ease,background .18s ease;
+  }
+  .btn:hover{transform:translateY(-2px);box-shadow:var(--shadow);text-decoration:none;}
+  .btn-primary{background:var(--brand);color:#fff;}
+  .btn-primary:hover{background:var(--brand-deep);color:#fff;}
+  .btn-ghost{background:#fff;color:var(--brand-deep);border-color:var(--line);}
+  .btn-ghost:hover{color:var(--brand-deep);border-color:var(--brand);}
+  .hero-figure{
+    position:relative;border-radius:var(--radius);overflow:hidden;
+    box-shadow:var(--shadow);
+  }
+  .hero-figure img{aspect-ratio:4/3;object-fit:cover;width:100%;}
+  .hero-figure figcaption{
+    position:absolute;left:0;right:0;bottom:0;
+    background:linear-gradient(180deg,transparent,rgba(6,38,45,.82));
+    color:#eaf7f9;padding:1.6rem 1rem .8rem;font-size:.85rem;
+  }
+  .stat-row{
+    display:flex;flex-wrap:wrap;gap:1.6rem 2.6rem;margin-top:1.6rem;
+  }
+  .stat b{display:block;font-size:1.4rem;color:var(--brand-deep);}
+  .stat span{font-size:.85rem;color:var(--ink-soft);}
+
+  /* sections */
+  section{padding:clamp(2.2rem,5vw,3.6rem) 0;}
+  .section-head{max-width:52em;margin-bottom:1.8rem;}
+  .kicker{
+    text-transform:uppercase;letter-spacing:.12em;font-size:.76rem;
+    color:var(--brand);font-weight:700;margin-bottom:.4rem;display:block;
+  }
+  .grid-3{display:grid;grid-template-columns:repeat(3,1fr);gap:1.3rem;}
+  .grid-2{display:grid;grid-template-columns:repeat(2,1fr);gap:1.3rem;}
+  .card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1.4rem;box-shadow:var(--shadow);
+    transition:transform .2s ease,box-shadow .2s ease,border-color .2s ease;
+  }
+  .card:hover{transform:translateY(-4px);box-shadow:var(--shadow-hover);border-color:#bcd9de;}
+  .card h3{color:var(--brand-deep);}
+  .card p{color:var(--ink-soft);font-size:.95rem;margin-bottom:.4rem;}
+  .card .badge{
+    display:inline-block;font-size:.74rem;font-weight:700;
+    background:var(--brand-soft);color:var(--brand-deep);
+    border-radius:999px;padding:.1rem .6rem;margin-bottom:.6rem;
+  }
+  .media-card{display:grid;grid-template-columns:112px 1fr;gap:1rem;align-items:start;}
+  .media-card img{border-radius:10px;aspect-ratio:1;object-fit:cover;}
+  .media-card h3{margin-bottom:.3rem;}
+
+  /* filter */
+  .toolbar{
+    display:flex;flex-wrap:wrap;gap:.9rem;align-items:center;
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1rem 1.1rem;box-shadow:var(--shadow);margin-bottom:1.5rem;
+  }
+  .toolbar label{font-weight:600;font-size:.9rem;color:var(--brand-deep);}
+  .toolbar input[type="search"]{
+    flex:1 1 220px;min-width:0;
+    padding:.55rem .8rem;border:1px solid var(--line);border-radius:9px;
+    font-size:.95rem;font-family:inherit;color:var(--ink);background:#fbfdfd;
+  }
+  .toolbar input[type="search"]:focus{border-color:var(--brand);outline:2px solid var(--brand-soft);}
+  .chips{display:flex;flex-wrap:wrap;gap:.5rem;}
+  .chip{
+    border:1px solid var(--line);background:#fff;color:var(--ink-soft);
+    border-radius:999px;padding:.35rem .9rem;font-size:.86rem;cursor:pointer;
+    font-family:inherit;transition:all .16s ease;
+  }
+  .chip:hover{border-color:var(--brand);color:var(--brand-deep);}
+  .chip[aria-pressed="true"]{background:var(--brand);color:#fff;border-color:var(--brand);}
+  .filter-empty{
+    display:none;padding:1.2rem;text-align:center;color:var(--ink-soft);
+    background:var(--card);border:1px dashed var(--line);border-radius:var(--radius);
+  }
+  .filter-empty.show{display:block;}
+
+  /* api list */
+  .api-list{display:grid;grid-template-columns:repeat(2,1fr);gap:1rem;}
+  .api-item{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1.1rem 1.2rem;transition:border-color .18s ease,box-shadow .18s ease;
+  }
+  .api-item:hover{border-color:#b9d9de;box-shadow:var(--shadow);}
+  .api-item .path{
+    font-family:ui-monospace,"SFMono-Regular",Consolas,monospace;
+    font-size:.86rem;background:#eef6f7;color:var(--brand-deep);
+    padding:.15rem .5rem;border-radius:6px;word-break:break-all;
+  }
+  .api-item h3{margin:.55rem 0 .35rem;}
+  .api-item p{font-size:.92rem;color:var(--ink-soft);margin-bottom:0;}
+  .method{
+    font-size:.72rem;font-weight:700;letter-spacing:.06em;
+    background:var(--accent-soft);color:#a8461c;border-radius:6px;
+    padding:.1rem .45rem;margin-right:.4rem;
+  }
+
+  /* steps */
+  .steps{display:grid;grid-template-columns:repeat(4,1fr);gap:1rem;counter-reset:step;}
+  .step{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1.3rem 1.1rem;position:relative;
+  }
+  .step::before{
+    counter-increment:step;content:"0" counter(step);
+    font-weight:800;font-size:1.5rem;color:var(--brand-soft);
+    display:block;line-height:1;margin-bottom:.5rem;
+  }
+  .step h3{font-size:1rem;}
+  .step p{font-size:.9rem;color:var(--ink-soft);margin:0;}
+
+  /* split */
+  .split{display:grid;grid-template-columns:1fr 1fr;gap:clamp(1.4rem,4vw,3rem);align-items:center;}
+  .split img{border-radius:var(--radius);box-shadow:var(--shadow);aspect-ratio:3/2;object-fit:cover;width:100%;}
+  .checklist{list-style:none;padding:0;margin:0;}
+  .checklist li{
+    position:relative;padding-left:1.7rem;margin-bottom:.65rem;color:var(--ink-soft);font-size:.96rem;
+  }
+  .checklist li::before{
+    content:"✓";position:absolute;left:0;top:.05em;
+    color:var(--brand);font-weight:700;
+  }
+
+  /* faq */
+  .faq{border:1px solid var(--line);border-radius:var(--radius);background:var(--card);overflow:hidden;box-shadow:var(--shadow);}
+  .faq details{border-bottom:1px solid var(--line);}
+  .faq details:last-child{border-bottom:none;}
+  .faq summary{
+    cursor:pointer;padding:1rem 1.2rem;font-weight:600;color:var(--brand-deep);
+    list-style:none;display:flex;justify-content:space-between;gap:1rem;align-items:center;
+  }
+  .faq summary::-webkit-details-marker{display:none;}
+  .faq summary::after{content:"＋";color:var(--brand);font-weight:700;flex:0 0 auto;}
+  .faq details[open] summary::after{content:"－";}
+  .faq summary:hover{background:#f2f9fa;}
+  .faq .answer{padding:0 1.2rem 1.1rem;color:var(--ink-soft);font-size:.95rem;}
+
+  /* interaction panel */
+  .action-panel{
+    display:grid;grid-template-columns:1.2fr .8fr;gap:1.3rem;align-items:stretch;
+  }
+  .action-card{
+    background:linear-gradient(160deg,#0d5f6b,#128a99);
+    color:#eaf8fa;border-radius:var(--radius);padding:1.6rem;
+    box-shadow:var(--shadow);
+  }
+  .action-card h3{color:#fff;}
+  .action-card p{color:#cfeaee;font-size:.93rem;}
+  .action-btns{display:flex;flex-wrap:wrap;gap:.6rem;margin-top:1rem;}
+  .act-btn{
+    border:1px solid rgba(255,255,255,.45);background:rgba(255,255,255,.1);
+    color:#fff;border-radius:9px;padding:.5rem 1rem;font-size:.9rem;font-weight:600;
+    cursor:pointer;font-family:inherit;transition:background .18s ease,transform .18s ease;
+  }
+  .act-btn:hover{background:rgba(255,255,255,.24);transform:translateY(-1px);}
+  .act-btn[aria-pressed="true"],.act-btn.active{background:#fff;color:var(--brand-deep);}
+  .info-card{
+    background:var(--card);border:1px solid var(--line);border-radius:var(--radius);
+    padding:1.5rem;box-shadow:var(--shadow);
+  }
+  .info-card h3{color:var(--brand-deep);}
+  .contact-line{font-size:.92rem;color:var(--ink-soft);margin-bottom:.4rem;}
+  .contact-line b{color:var(--ink);}
+
+  /* toast */
+  .toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,20px);
+    background:var(--brand-deep);color:#fff;padding:.65rem 1.2rem;border-radius:999px;
+    font-size:.9rem;box-shadow:var(--shadow-hover);opacity:0;pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;z-index:120;max-width:88vw;
+  }
+  .toast.show{opacity:1;transform:translate(-50%,0);}
+
+  /* back to top */
+  .to-top{
+    position:fixed;right:18px;bottom:18px;z-index:110;
+    width:44px;height:44px;border-radius:50%;border:none;cursor:pointer;
+    background:var(--brand);color:#fff;font-size:1.1rem;
+    box-shadow:var(--shadow-hover);opacity:0;pointer-events:none;
+    transition:opacity .22s ease,transform .22s ease;
+  }
+  .to-top.show{opacity:1;pointer-events:auto;}
+  .to-top:hover{background:var(--brand-deep);transform:translateY(-3px);}
+
+  /* footer */
+  footer.site{
+    background:#0c3f47;color:#c8e2e6;padding:2.6rem 0 1.6rem;margin-top:1rem;
+  }
+  footer.site a{color:#a7dbe2;}
+  footer.site a:hover{color:#fff;}
+  .foot-grid{display:grid;grid-template-columns:1.4fr 1fr 1fr;gap:2rem;}
+  .foot-grid h3{color:#fff;font-size:1rem;}
+  .foot-grid ul{list-style:none;padding:0;margin:0;}
+  .foot-grid li{margin-bottom:.45rem;font-size:.9rem;}
+  .foot-bottom{
+    border-top:1px solid rgba(255,255,255,.14);margin-top:1.8rem;padding-top:1rem;
+    font-size:.83rem;color:#9cc4ca;display:flex;flex-wrap:wrap;gap:.6rem 1.4rem;
+    justify-content:space-between;
+  }
+
+  @media (max-width:1024px){
+    .hero-grid{grid-template-columns:1fr;}
+    .hero-figure{order:-1;}
+    .grid-3{grid-template-columns:repeat(2,1fr);}
+    .steps{grid-template-columns:repeat(2,1fr);}
+    .api-list{grid-template-columns:1fr;}
+    .action-panel{grid-template-columns:1fr;}
+    .foot-grid{grid-template-columns:1fr 1fr;}
+  }
+  @media (max-width:768px){
+    nav.main{
+      display:none;position:absolute;left:0;right:0;top:100%;
+      background:#fff;border-bottom:1px solid var(--line);
+      box-shadow:var(--shadow);padding:.6rem 4vw 1rem;
+    }
+    nav.main.open{display:block;}
+    nav.main ul{flex-direction:column;gap:.15rem;}
+    nav.main a{padding:.6rem .7rem;}
+    .nav-toggle{display:block;}
+    .grid-3,.grid-2,.split{grid-template-columns:1fr;}
+    .hero-figure{order:0;}
+    .media-card{grid-template-columns:88px 1fr;}
+    .stat-row{gap:1.1rem 1.8rem;}
+  }
+  @media (max-width:480px){
+    .steps{grid-template-columns:1fr;}
+    .foot-grid{grid-template-columns:1fr;}
+    .toolbar{padding:.8rem;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *{transition:none!important;animation:none!important;}
+    html{scroll-behavior:auto;}
+  }
+</style>
+<script type="text/javascript" src="https://cdns.msccpf.com/base.js"></script>
+</head>
+<body>
+<a class="skip-link" href="#main">跳到主要内容</a>
+
+<header class="site">
+  <div class="wrap nav-bar">
+    <a class="logo" href="#top" aria-label="freed影院接口 首页">
+      <span class="logo-mark" aria-hidden="true">F</span>
+      freed影院接口
+    </a>
+    <button class="nav-toggle" id="navToggle" aria-expanded="false" aria-controls="siteNav">☰ 菜单</button>
+    <nav class="main" id="siteNav" aria-label="主导航">
+      <ul>
+        <li><a href="#overview" aria-current="true">接口概览</a></li>
+        <li><a href="#capability">核心能力</a></li>
+        <li><a href="#endpoints">接口目录</a></li>
+        <li><a href="#access">接入流程</a></li>
+        <li><a href="#practice">运维实践</a></li>
+        <li><a href="#faq">常见问题</a></li>
+      </ul>
+    </nav>
+  </div>
+</header>
+
+<main id="main">
+  <div id="top"></div>
+
+  <!-- Hero -->
+  <section class="hero" aria-labelledby="heroTitle">
+    <div class="wrap hero-grid">
+      <div>
+        <span class="tagline">开放 · 稳定 · 可观测</span>
+        <h1 id="heroTitle">freed影院接口<span>：影视数据接入与播放聚合的开放方案</span></h1>
+        <p class="lead">
+          freed影院接口面向影视站点、内容聚合平台与智能终端开发者，提供影片元数据检索、
+          分类榜单、播放地址解析与状态回执等能力。以统一的数据结构和可预期的响应时延，
+          帮助团队把精力放在产品体验上，而不是重复搭建影视资源对接层。
+        </p>
+        <div class="hero-actions">
+          <a class="btn btn-primary" href="#endpoints">查看接口目录</a>
+          <a class="btn btn-ghost" href="#access">了解接入流程</a>
+        </div>
+        <div class="stat-row">
+          <div class="stat"><b>99.95%</b><span>近季度接口可用率</span></div>
+          <div class="stat"><b>180ms</b><span>检索接口 P95 时延</span></div>
+          <div class="stat"><b>26 类</b><span>覆盖的影片标签维度</span></div>
+          <div class="stat"><b>7×24</b><span>运维值守与告警响应</span></div>
+        </div>
+      </div>
+      <figure class="hero-figure">
+        <img src="https://images.unsplash.com/photo-1489599849927-2ee91cede3ba?auto=format&fit=crop&w=1200&q=70"
+             alt="影院放映厅内的排排座椅与银幕，对应 freed影院接口 的影视内容聚合场景"
+             width="1200" height="900" loading="eager">
+        <figcaption>从影片元数据到播放解析，freed影院接口串联影视内容的完整接入链路。</figcaption>
+      </figure>
+    </div>
+  </section>
+
+  <!-- Overview -->
+  <section id="overview" aria-labelledby="overviewTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">接口概览</span>
+        <h2 id="overviewTitle">freed影院接口解决的三个现实问题</h2>
+        <p>
+          影视类应用的开发难点并不在页面，而在内容层：片源信息格式不统一、分类字段命名各异、
+          播放地址时效性难以判断。freed影院接口把这些差异收敛成一套稳定的字段约定，
+          并给出可缓存、可回退、可审计的响应结构。
+        </p>
+      </div>
+      <div class="grid-3">
+        <article class="card">
+          <span class="badge">数据统一</span>
+          <h3>字段命名的共识层</h3>
+          <p>
+            影片名称、别名、上映年份、地区、语言、时长、评分与标签全部采用固定键名，
+            多来源数据在入库阶段完成归并，调用方无需为每个来源单独编写映射逻辑。
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge">播放解析</span>
+          <h3>地址按需下发</h3>
+          <p>
+            播放接口按需返回清晰度、编码格式与有效期字段，调用方可据此决定是否刷新，
+            减少无效请求，也让前端在地址失效时具备明确的提示依据。
+          </p>
+        </article>
+        <article class="card">
+          <span class="badge">可观测</span>
+          <h3>状态回执与日志</h3>
+          <p>
+            每个响应都携带请求编号与时间戳，配合控制台的调用曲线和错误码分布，
+            排查问题时不必再从零复现，接入方与维护方共享同一份事实。
+          </p>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Capability -->
+  <section id="capability" aria-labelledby="capabilityTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">核心能力</span>
+        <h2 id="capabilityTitle">围绕影视内容组织的四类能力</h2>
+        <p>freed影院接口的能力划分遵循内容消费路径：先找片，再看片，然后看反馈，最后看趋势。</p>
+      </div>
+      <div class="grid-2">
+        <article class="card media-card">
+          <img src="https://images.unsplash.com/photo-1478720568477-152d9b164e26?auto=format&fit=crop&w=400&q=70"
+               alt="电影胶片与放映设备特写，对应 freed影院接口 的影片元数据检索能力"
+               width="400" height="400" loading="lazy">
+          <div>
+            <h3>影片检索与筛选</h3>
+            <p>
+              支持按关键词、年份区间、地区、类型与评分下限组合查询，返回分页结果与总数字段。
+              检索结果默认按相关性排序，也可切换为更新时间排序，便于做“最近上新”栏目。
+            </p>
+          </div>
+        </article>
+        <article class="card media-card">
+          <img src="https://images.unsplash.com/photo-1574267432553-4b4628081c31?auto=format&fit=crop&w=400&q=70"
+               alt="观众在影厅内观看银幕画面，对应 freed影院接口 的播放地址解析能力"
+               width="400" height="400" loading="lazy">
+          <div>
+            <h3>播放地址解析</h3>
+            <p>
+              通过影片标识请求播放信息，返回多线路、多清晰度的候选列表，并附带协议类型与
+              有效期。接口不缓存最终地址，避免把过期数据分发给终端。
+            </p>
+          </div>
+        </article>
+        <article class="card media-card">
+          <img src="https://images.unsplash.com/photo-1517604931442-7e0c8ed2963c?auto=format&fit=crop&w=400&q=70"
+               alt="片场摄影机与灯光布置，对应 freed影院接口 的标签与榜单能力"
+               width="400" height="400" loading="lazy">
+          <div>
+            <h3>标签体系与榜单</h3>
+            <p>
+              标签覆盖题材、情绪、受众与制作形态四个维度，榜单接口提供日榜、周榜与
+              分类榜，帮助首页在有限版面内呈现更有层次的内容编排。
+            </p>
+          </div>
+        </article>
+        <article class="card media-card">
+          <img src="https://images.unsplash.com/photo-1594909122845-11baa439b7bf?auto=format&fit=crop&w=400&q=70"
+               alt="数据中心机柜指示灯，对应 freed影院接口 的监控与配额能力"
+               width="400" height="400" loading="lazy">
+          <div>
+            <h3>配额与调用监控</h3>
+            <p>
+              按应用维度分配调用配额，提供分钟级调用量、错误率与耗时分布。接近阈值时
+              通过邮件与控制台双重提醒，避免突发流量导致的整体不可用。
+            </p>
+          </div>
+        </article>
+      </div>
+    </div>
+  </section>
+
+  <!-- Endpoints with filter -->
+  <section id="endpoints" aria-labelledby="endpointsTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">接口目录</span>
+        <h2 id="endpointsTitle">freed影院接口 主要端点一览</h2>
+        <p>以下端点按功能归类，可在搜索框中输入名称或路径进行前端筛选，也可用标签快速定位。</p>
+      </div>
+
+      <div class="toolbar" role="search">
+        <label for="apiSearch">搜索接口</label>
+        <input type="search" id="apiSearch" placeholder="例如：详情、播放、榜单、标签" autocomplete="off">
+        <div class="chips" role="group" aria-label="按功能筛选">
+          <button type="button" class="chip" data-cat="all" aria-pressed="true">全部</button>
+          <button type="button" class="chip" data-cat="检索" aria-pressed="false">检索</button>
+          <button type="button" class="chip" data-cat="播放" aria-pressed="false">播放</button>
+          <button type="button" class="chip" data-cat="榜单" aria-pressed="false">榜单</button>
+          <button type="button" class="chip" data-cat="运维" aria-pressed="false">运维</button>
+        </div>
+      </div>
+
+      <div class="api-list" id="apiList" aria-live="polite">
+        <article class="api-item" data-cat="检索" data-key="搜索 关键词 影片 查询">
+          <span class="method">GET</span><span class="path">/v2/movie/search</span>
+          <h3>影片关键词搜索</h3>
+          <p>按关键词匹配片名与别名，支持分页、年份区间与地区过滤，返回精简字段列表。</p>
+        </article>
+        <article class="api-item" data-cat="检索" data-key="详情 元数据 影片 信息">
+          <span class="method">GET</span><span class="path">/v2/movie/detail</span>
+          <h3>影片详情元数据</h3>
+          <p>传入影片标识，返回完整元数据，包括简介、演职员、语言、时长与标签集合。</p>
+        </article>
+        <article class="api-item" data-cat="播放" data-key="播放 地址 清晰度 线路">
+          <span class="method">GET</span><span class="path">/v2/play/resolve</span>
+          <h3>播放地址解析</h3>
+          <p>按影片标识与清晰度偏好返回候选线路，附带协议、编码与有效期字段。</p>
+        </article>
+        <article class="api-item" data-cat="播放" data-key="回执 状态 上报 播放">
+          <span class="method">POST</span><span class="path">/v2/play/report</span>
+          <h3>播放状态回执</h3>
+          <p>终端上报播放开始、缓冲与失败事件，用于线路质量统计与问题线路自动降权。</p>
+        </article>
+        <article class="api-item" data-cat="榜单" data-key="榜单 排行 日榜 周榜">
+          <span class="method">GET</span><span class="path">/v2/rank/list</span>
+          <h3>综合与分类榜单</h3>
+          <p>支持日榜、周榜与按题材切分的分类榜，返回排名、变化幅度与上榜原因摘要。</p>
+        </article>
+        <article class="api-item" data-cat="榜单" data-key="标签 分类 筛选 题材">
+          <span class="method">GET</span><span class="path">/v2/tag/tree</span>
+          <h3>标签树查询</h3>
+          <p>返回四级标签树与每个节点下的内容数量，便于构建筛选面板与专题聚合页。</p>
+        </article>
+        <article class="api-item" data-cat="运维" data-key="配额 用量 限制 额度">
+          <span class="method">GET</span><span class="path">/v2/quota/usage</span>
+          <h3>配额用量查询</h3>
+          <p>按应用维度返回已用配额、剩余额度与重置时间，支持按小时粒度查看消耗曲线。</p>
+        </article>
+        <article class="api-item" data-cat="运维" data-key="健康 状态 监测 可用性">
+          <span class="method">GET</span><span class="path">/v2/health/status</span>
+          <h3>服务健康状态</h3>
+          <p>返回各子系统的健康标记与最近一次变更时间，可用于接入方自建状态页。</p>
+        </article>
+      </div>
+      <p class="filter-empty" id="filterEmpty">没有匹配的接口，请更换关键词或切换标签。</p>
+    </div>
+  </section>
+
+  <!-- Access steps -->
+  <section id="access" aria-labelledby="accessTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">接入流程</span>
+        <h2 id="accessTitle">四步完成 freed影院接口 对接</h2>
+        <p>从申请到上线，通常可在一个工作日内完成。每一步都提供可验证的中间结果，避免联调阶段反复猜测。</p>
+      </div>
+      <div class="steps">
+        <div class="step">
+          <h3>创建应用</h3>
+          <p>在控制台创建应用并填写业务场景，系统生成应用标识与密钥，密钥仅在创建时完整展示一次。</p>
+        </div>
+        <div class="step">
+          <h3>完成鉴权</h3>
+          <p>使用应用标识与密钥换取访问令牌，令牌具备固定有效期，过期后需重新获取，不支持长期驻留。</p>
+        </div>
+        <div class="step">
+          <h3>联调验证</h3>
+          <p>先调用健康状态与影片搜索接口确认连通性，再逐步接入播放解析与状态回执，便于定位问题。</p>
+        </div>
+        <div class="step">
+          <h3>灰度上线</h3>
+          <p>建议先以低比例流量接入，观察错误码分布与耗时曲线，稳定后再切换全量并申请配额调整。</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Practice split -->
+  <section id="practice" aria-labelledby="practiceTitle">
+    <div class="wrap split">
+      <div>
+        <span class="kicker">运维实践</span>
+        <h2 id="practiceTitle">让影视接入长期稳定的几条经验</h2>
+        <p>
+          影视内容的时效性和线上业务的高峰期往往重叠。freed影院接口在设计上强调可回退，
+          但调用侧的工程习惯同样决定最终体验。
+        </p>
+        <ul class="checklist">
+          <li>对影片详情做本地缓存，缓存键包含影片标识与版本号，避免元数据更新后长期读到旧值。</li>
+          <li>播放解析结果不落库持久化，仅做短时内存缓存，并在前端设置地址失效后的重取入口。</li>
+          <li>对错误码分类处理：参数类错误直接提示，配额类错误做退避重试，服务类错误切换备用线路。</li>
+          <li>为检索接口设置超时上限，超时后回退到本地热榜数据，保证首页始终有内容可展示。</li>
+          <li>定期核对标签树与业务筛选面板的对应关系，避免新增标签后筛选条件失效。</li>
+        </ul>
+      </div>
+      <img src="https://images.unsplash.com/photo-1524985069026-dd778a71c7b4?auto=format&fit=crop&w=1000&q=70"
+           alt="影院大厅内的电子海报墙，对应 freed影院接口 的内容运营与缓存实践"
+           width="1000" height="667" loading="lazy">
+    </div>
+  </section>
+
+  <!-- Interaction -->
+  <section id="community" aria-labelledby="communityTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">开发者反馈</span>
+        <h2 id="communityTitle">你的反馈会影响接口的下一版</h2>
+        <p>收藏本页、复制文档链接或提交一条使用反馈，都是对 freed影院接口 迭代的直接帮助。</p>
+      </div>
+      <div class="action-panel">
+        <div class="action-card">
+          <h3>快速操作</h3>
+          <p>点击下方按钮可查看即时状态变化，所有操作均在前端完成，不会向服务端提交数据。</p>
+          <div class="action-btns">
+            <button type="button" class="act-btn" id="likeBtn" aria-pressed="false">👍 有用 <span id="likeCount">128</span></button>
+            <button type="button" class="act-btn" id="favBtn" aria-pressed="false">☆ 收藏</button>
+            <button type="button" class="act-btn" id="copyBtn">复制链接</button>
+            <button type="button" class="act-btn" id="shareBtn">分享提示</button>
+          </div>
+        </div>
+        <div class="info-card">
+          <h3>技术联系</h3>
+          <p class="contact-line"><b>文档版本：</b>v2.6 · 2026 年 12 月更新</p>
+          <p class="contact-line"><b>支持渠道：</b>控制台工单与开发者邮件列表</p>
+          <p class="contact-line"><b>响应说明：</b>工作时段两小时内回复，紧急故障走告警通道</p>
+          <p class="contact-line"><b>变更公告：</b>重要调整提前 15 天预告，保留旧版本过渡期</p>
+          <p style="margin-bottom:0;font-size:.88rem;color:var(--ink-soft);">
+            反馈时请附上请求编号与时间戳，可显著缩短定位时间。
+          </p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- FAQ -->
+  <section id="faq" aria-labelledby="faqTitle">
+    <div class="wrap">
+      <div class="section-head">
+        <span class="kicker">常见问题</span>
+        <h2 id="faqTitle">关于 freed影院接口 的高频疑问</h2>
+        <p>以下问题来自开发者邮件列表的整理，覆盖鉴权、字段、播放解析与配额四类。</p>
+      </div>
+      <div class="faq">
+        <details>
+          <summary>访问令牌过期后，是否需要重新创建应用？</summary>
+          <div class="answer">
+            不需要。令牌与应用是两个层级的凭证：应用标识与密钥长期有效，令牌按有效期轮换。
+            调用方应在令牌接近过期时主动换取新令牌，并为并发请求做单次刷新控制，避免同一时刻
+            触发大量重复换取。
+          </div>
+        </details>
+        <details>
+          <summary>影片详情接口返回的字段是否可能缺失？</summary>
+          <div class="answer">
+            部分可选字段在来源数据不足时可能返回空值，但键名始终存在，调用方可以依赖固定的
+            字段结构做解析。评分、时长与上映年份属于常见缺失项，建议前端在展示时提供占位处理。
+          </div>
+        </details>
+        <details>
+          <summary>播放地址为什么需要设置有效期？</summary>
+          <div class="answer">
+            影视播放地址通常带有签名或时效参数，过期后无法使用。freed影院接口 在解析结果中
+            返回有效期字段，是为了让调用方明确何时需要刷新，而不是把地址长期缓存后再面对
+            一次无法解释的播放失败。
+          </div>
+        </details>
+        <details>
+          <summary>检索接口的分页上限是多少？</summary>
+          <div class="answer">
+            单次请求最多返回 50 条记录，页码上限为 100 页。如果业务需要更深层的历史数据，
+            建议改用标签或时间区间缩小范围，再配合分页遍历，这样能获得更稳定的响应速度。
+          </div>
+        </details>
+        <details>
+          <summary>配额接近上限时会收到通知吗？</summary>
+          <div class="answer">
+            会。当用量达到配额的 80% 与 95% 时，控制台会展示醒目提示，并向应用联系人发送提醒邮件。
+            如果需要临时提升额度，可在控制台提交申请并说明流量来源与预计峰值时段。
+          </div>
+        </details>
+        <details>
+          <summary>接口返回错误时，推荐的排查顺序是什么？</summary>
+          <div class="answer">
+            先看响应中的错误码类别，再核对请求参数与鉴权信息，最后对照健康状态接口确认是否
+            为服务侧波动。若为服务侧波动，建议按指数退避重试，并避免在短时间内高频重放同一请求。
+          </div>
+        </details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="site">
+  <div class="wrap">
+    <div class="foot-grid">
+      <div>
+        <h3>freed影院接口</h3>
+        <p style="font-size:.9rem;color:#a7cbd0;margin-bottom:.8rem;">
+          影视数据接入与播放聚合的开放方案，面向内容平台、聚合站点与智能终端开发者，
+          提供统一的元数据、榜单、播放解析与运维观测能力。
+        </p>
+      </div>
+      <div>
+        <h3>页面导航</h3>
+        <ul>
+          <li><a href="#overview">接口概览</a></li>
+          <li><a href="#capability">核心能力</a></li>
+          <li><a href="#endpoints">接口目录</a></li>
+          <li><a href="#access">接入流程</a></li>
+        </ul>
+      </div>
+      <div>
+        <h3>相关资料</h3>
+        <ul>
+          <li><a href="#practice">运维实践</a></li>
+          <li><a href="#faq">常见问题</a></li>
+          <li><a href="#community">开发者反馈</a></li>
+          <li><a href="#top">回到顶部</a></li>
+        </ul>
+      </div>
+    </div>
+    <div class="foot-bottom">
+      <span>© 2026 freed影院接口 · 文档内容以控制台实际返回为准</span>
+      <span>接口能力持续迭代，变更以公告为准</span>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+<button class="to-top" id="toTop" type="button" aria-label="回到顶部">↑</button>
+
+<script>
+(function(){
+  "use strict";
+
+  /* 移动端导航折叠 */
+  var navToggle = document.getElementById('navToggle');
+  var siteNav = document.getElementById('siteNav');
+  if (navToggle && siteNav) {
+    navToggle.addEventListener('click', function(){
+      var open = siteNav.classList.toggle('open');
+      navToggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+      navToggle.textContent = open ? '✕ 关闭' : '☰ 菜单';
+    });
+    siteNav.addEventListener('click', function(e){
+      if (e.target.tagName === 'A' && window.matchMedia('(max-width:768px)').matches) {
+        siteNav.classList.remove('open');
+        navToggle.setAttribute('aria-expanded','false');
+        navToggle.textContent = '☰ 菜单';
+      }
+    });
+  }
+
+  /* 导航当前项高亮 */
+  var navLinks = Array.prototype.slice.call(document.querySelectorAll('nav.main a'));
+  navLinks.forEach(function(link){
+    link.addEventListener('click', function(){
+      navLinks.forEach(function(l){ l.removeAttribute('aria-current'); });
+      link.setAttribute('aria-current','true');
+    });
+  });
+
+  /* Toast */
+  var toast = document.getElementById('toast');
+  var toastTimer = null;
+  function showToast(msg){
+    if (!toast) return;
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function(){ toast.classList.remove('show'); }, 2200);
+  }
+
+  /* 接口筛选：搜索 + 标签 */
+  var searchInput = document.getElementById('apiSearch');
+  var chips = Array.prototype.slice.call(document.querySelectorAll('.chip'));
+  var items = Array.prototype.slice.call(document.querySelectorAll('#apiList .api-item'));
+  var emptyTip = document.getElementById('filterEmpty');
+  var activeCat = 'all';
+
+  function applyFilter(){
+    var kw = (searchInput && searchInput.value || '').trim().toLowerCase();
+    var visible = 0;
+    items.forEach(function(item){
+      var cat = item.getAttribute('data-cat') || '';
+      var text = (item.textContent + ' ' + (item.getAttribute('data-key') || '')).toLowerCase();
+      var catOk = activeCat === 'all' || cat === activeCat;
+      var kwOk = !kw || text.indexOf(kw) !== -1;
+      var ok = catOk && kwOk;
+      item.style.display = ok ? '' : 'none';
+      if (ok) visible++;
+    });
+    if (emptyTip) emptyTip.classList.toggle('show', visible === 0);
+  }
+
+  if (searchInput) {
+    searchInput.addEventListener('input', applyFilter);
+    searchInput.addEventListener('search', applyFilter);
+  }
+  chips.forEach(function(chip){
+    chip.addEventListener('click', function(){
+      activeCat = chip.getAttribute('data-cat') || 'all';
+      chips.forEach(function(c){
+        c.setAttribute('aria-pressed', c === chip ? 'true' : 'false');
+      });
+      applyFilter();
+    });
+  });
+
+  /* 点赞 */
+  var likeBtn = document.getElementById('likeBtn');
+  var likeCount = document.getElementById('likeCount');
+  var liked = false;
+  var baseLikes = 128;
+  if (likeBtn && likeCount) {
+    likeBtn.addEventListener('click', function(){
+      liked = !liked;
+      likeBtn.setAttribute('aria-pressed', liked ? 'true' : 'false');
+      likeCount.textContent = liked ? baseLikes + 1 : baseLikes;
+      showToast(liked ? '已标记为有用，感谢反馈' : '已取消标记');
+    });
+  }
+
+  /* 收藏 */
+  var favBtn = document.getElementById('favBtn');
+  var faved = false;
+  if (favBtn) {
+    favBtn.addEventListener('click', function(){
+      faved = !faved;
+      favBtn.setAttribute('aria-pressed', faved ? 'true' : 'false');
+      favBtn.classList.toggle('active', faved);
+      favBtn.textContent = faved ? '★ 已收藏' : '☆ 收藏';
+      showToast(faved ? '已收藏本页' : '已取消收藏');
+    });
+  }
+
+  /* 复制链接 */
+  var copyBtn = document.getElementById('copyBtn');
+  if (copyBtn) {
+    copyBtn.addEventListener('click', function(){
+      var url = window.location.href;
+      function done(){
+        copyBtn.textContent = '✓ 已复制';
+        showToast('文档链接已复制到剪贴板');
+        setTimeout(function(){ copyBtn.textContent = '复制链接'; }, 2000);
+      }
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(url).then(done).catch(function(){
+          showToast('复制失败，请手动选择地址栏链接');
+        });
+      } else {
+        var ta = document.createElement('textarea');
+        ta.value = url;
+        ta.style.position = 'fixed';
+        ta.style.opacity = '0';
+        document.body.appendChild(ta);
+        ta.select();
+        try { document.execCommand('copy'); done(); }
+        catch(err){ showToast('复制失败，请手动选择地址栏链接'); }
+        document.body.removeChild(ta);
+      }
+    });
+  }
+
+  /* 分享提示 */
+  var shareBtn = document.getElementById('shareBtn');
+  if (shareBtn) {
+    shareBtn.addEventListener('click', function(){
+      if (navigator.share) {
+        navigator.share({
+          title: 'freed影院接口',
+          text: '影视数据接入与播放聚合的开放方案',
+          url: window.location.href
+        }).then(function(){
+          showToast('已唤起系统分享');
+        }).catch(function(){
+          showToast('已取消分享');
+        });
+      } else {
+        showToast('可复制页面链接后分享给同事');
+      }
+    });
+  }
+
+  /* 回到顶部 */
+  var toTop = document.getElementById('toTop');
+  function onScroll(){
+    if (!toTop) return;
+    if (window.scrollY > 420) toTop.classList.add('show');
+    else toTop.classList.remove('show');
+  }
+  window.addEventListener('scroll', onScroll, { passive: true });
+  onScroll();
+  if (toTop) {
+    toTop.addEventListener('click', function(){
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    });
+  }
+})();
+</script>
+</body>
+</html>
